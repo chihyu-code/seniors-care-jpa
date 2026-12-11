@@ -1,14 +1,30 @@
 package com.ryanshiun.seniorscare.device.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-@Data
+@Entity
+@Table(name = "device_category")
+@Getter
+@Setter
 @NoArgsConstructor
-@AllArgsConstructor
+// 輔具分類
 public class DeviceCategory {
-    private Integer id;            // 自動編號主鍵
-    private String name;           // 分類名稱
-    private Integer categoryId;    // 分類排序用
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private String name;           // 名稱
+
+    @Column(nullable = false)
+    private Integer pos;    // 排序
 }

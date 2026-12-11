@@ -1,113 +1,51 @@
 package com.ryanshiun.seniorscare.device.controller;
 
+import java.util.List;
+
+import com.ryanshiun.seniorscare.device.service.DeviceCategoryService;
 import com.ryanshiun.seniorscare.device.dto.DeviceCategoryRequest;
 import com.ryanshiun.seniorscare.device.dto.DeviceCategoryResponse;
-import com.ryanshiun.seniorscare.device.model.DeviceCategory;
-import com.ryanshiun.seniorscare.device.service.DeviceCategoryService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.stream.Collectors;
-
-/**
- * DeviceCategoryController
- * 提供後台 DeviceCategory 管理的 REST API
- */
-@RestController // 允許所有前端網域呼叫此 Controller 的 API 可以改成 @CrossOrigin(origins = "https://your-frontend.com")  // 更安全
-@RequestMapping("/api/device-categories")
-@CrossOrigin // 開啟跨來源請求（前端可透過 JavaScript 呼叫）
+@RestController
+@RequestMapping("/device-category")
 public class DeviceCategoryController {
+    private final DeviceCategoryService service;
+    public DeviceCategoryController(DeviceCategoryService service) {
+        this.service = service;
+    }
 
-    @Autowired
-    private DeviceCategoryService deviceCategoryService;
-
-    /**
-     * 查詢所有分類，回傳 Response DTO 清單
-     */
+    // 查詢全部
     @GetMapping
-    public List<DeviceCategoryResponse> getAllCategories() {
-        return deviceCategoryService.findAll().stream()
-                .map(this::toResponse)
-                .collect(Collectors.toList());
+    public List<DeviceCategoryResponse> list() {
+        return service.findAll();
     }
-
-    /**
-     * 根據 ID 查詢單筆分類，找不到則回傳 null
-     */
+    
+    // 用 id 查詢
     @GetMapping("/{id}")
-    public DeviceCategoryResponse getCategoryById(@PathVariable Integer id) {
-        DeviceCategory category = deviceCategoryService.findById(id);
-        return (category != null) ? toResponse(category) : null;
+    public DeviceCategoryResponse get(@PathVariable Long id) {
+        return service.findById(id);
     }
 
-    /**
-     * 新增分類，回傳新增後的 ID
-     */
+    // 新增
     @PostMapping
-    public Integer createCategory(@RequestBody DeviceCategoryRequest request) {
-        DeviceCategory category = new DeviceCategory();
-        category.setName(request.getName());
-        category.setCategoryId(request.getCategoryId());
-
-        return deviceCategoryService.insert(category);
+    @ResponseStatus(HttpStatus.CREATED)     // 回傳 201
+    public DeviceCategoryResponse create(@Valid @RequestBody DeviceCategoryRequest req) {
+        return service.save(req);
     }
 
-    /**
-     * 修改分類資料（根據路徑參數的 id 修改 name / category_id）
-     */
+    // 修改
     @PutMapping("/{id}")
-    public boolean updateCategory(@PathVariable Integer id,
-                                  @RequestBody DeviceCategoryRequest request) {
-        DeviceCategory category = new DeviceCategory();
-        category.setId(id);
-        category.setName(request.getName());
-        category.setCategoryId(request.getCategoryId());
-
-        return deviceCategoryService.update(category);
+    public DeviceCategoryResponse edit(@PathVariable Long id, @RequestBody DeviceCategoryRequest req) {
+        return service.update(id, req);
     }
 
-    /**
-     * 刪除分類資料（僅當無商品使用此分類時允許刪除）
-     */
+    // 刪除
     @DeleteMapping("/{id}")
-    public boolean deleteCategory(@PathVariable Integer id) {
-        return deviceCategoryService.deleteById(id);
-    }
-
-    /**
-     * 檢查某個分類 ID 是否存在
-     */
-    @GetMapping("/exists/{id}")
-    public boolean existsById(@PathVariable Integer id) {
-        return deviceCategoryService.existsById(id);
-    }
-
-    /**
-     * 模糊搜尋名稱包含關鍵字的分類清單
-     */
-    @GetMapping("/search")
-    public List<DeviceCategoryResponse> searchByName(@RequestParam String keyword) {
-        return deviceCategoryService.searchByName(keyword).stream()
-                .map(this::toResponse)
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * 查詢分類資料的總筆數
-     */
-    @GetMapping("/count")
-    public int countCategories() {
-        return deviceCategoryService.count();
-    }
-
-    // ========== Private method：Entity 轉換為 Response DTO ==========
-
-    private DeviceCategoryResponse toResponse(DeviceCategory category) {
-        DeviceCategoryResponse response = new DeviceCategoryResponse();
-        response.setId(category.getId());
-        response.setName(category.getName());
-        response.setCategoryId(category.getCategoryId());
-        return response;
+    @ResponseStatus(HttpStatus.NO_CONTENT)      // 回傳 204
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
     }
 }

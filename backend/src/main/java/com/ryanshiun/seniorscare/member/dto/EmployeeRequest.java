@@ -2,7 +2,6 @@ package com.ryanshiun.seniorscare.member.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-import lombok.NonNull;
 
 @Data
 public class EmployeeRequest {

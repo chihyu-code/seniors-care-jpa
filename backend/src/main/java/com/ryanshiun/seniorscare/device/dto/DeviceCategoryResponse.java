@@ -1,5 +1,6 @@
 package com.ryanshiun.seniorscare.device.dto;
 
+import com.ryanshiun.seniorscare.device.model.DeviceCategory;
 import lombok.Data;
 
 /**
@@ -7,7 +8,16 @@ import lombok.Data;
  */
 @Data
 public class DeviceCategoryResponse {
-    private Integer id;
+    private Long id;
     private String name;
-    private Integer categoryId;
+    private Integer pos;
+
+    public static DeviceCategoryResponse from(DeviceCategory entity) {
+        DeviceCategoryResponse res = new DeviceCategoryResponse();
+        res.setId(entity.getId());
+        res.setName(entity.getName());
+        res.setPos(entity.getPos());
+        return res;
+    }
+
 }

@@ -1,36 +1,69 @@
 package com.ryanshiun.seniorscare.device.service;
 
-import com.ryanshiun.seniorscare.device.model.DeviceCategory;
-
+import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
 import java.util.List;
 
-/**
- * DeviceCategoryService
- * 定義分類相關業務邏輯的操作
- */
-public interface DeviceCategoryService {
+import org.springframework.stereotype.Service;
 
-    // 查詢所有分類資料
-    List<DeviceCategory> findAll();
+import com.ryanshiun.seniorscare.device.dto.DeviceCategoryRequest;
+import com.ryanshiun.seniorscare.device.dto.DeviceCategoryResponse;
+import com.ryanshiun.seniorscare.device.model.DeviceCategory;
+import com.ryanshiun.seniorscare.device.repository.DeviceCategoryRepository;
 
-    // 根據 ID 查詢分類
-    DeviceCategory findById(Integer id);
+import jakarta.transaction.Transactional;
 
-    // 新增分類資料
-    Integer insert(DeviceCategory category);
+@Service
+public class DeviceCategoryService {
+    private final DeviceCategoryRepository repository;
 
-    // 更新分類資料
-    boolean update(DeviceCategory category);
+    public DeviceCategoryService(DeviceCategoryRepository repository) {
+        this.repository = repository;
+    }
 
-    // 根據 ID 刪除分類資料
-    boolean deleteById(Integer id);
+    // 查詢全部
+    @Transactional
+    public List<DeviceCategoryResponse> findAll() {
+        return repository.findAllByOrderByPosAsc().stream()
+            .map(DeviceCategoryResponse::from).collect(Collectors.toList());
+    }
 
-    // 檢查分類是否存在
-    boolean existsById(Integer id);
+    // 用 id 查詢
+    @Transactional
+    public DeviceCategoryResponse findById(Long id) {
+        return DeviceCategoryResponse.from(getEntity(id));
+    }
 
-    // 模糊查詢分類名稱
-    List<DeviceCategory> searchByName(String keyword);
+    // 新增
+    @Transactional
+    public DeviceCategoryResponse save(DeviceCategoryRequest req) {
+        if(repository.existsByName(req.getName())) {
+            throw new IllegalArgumentException("分類名稱已存在，請重新輸入");
+        }
+        DeviceCategory entity = new DeviceCategory();
+        entity.setName(req.getName());
+        entity.setPos(req.getPos());
+        return DeviceCategoryResponse.from(repository.save(entity));
+    }
 
-    // 查詢分類總數
-    int count();
+    // 修改
+    @Transactional
+    public DeviceCategoryResponse update(Long id, DeviceCategoryRequest req) {
+        DeviceCategory entity = getEntity(id);
+        entity.setName(req.getName());
+        entity.setPos(req.getPos());
+        return DeviceCategoryResponse.from(entity);     // 自動 update
+    }
+
+    // 刪除
+    @Transactional
+    public void delete(Long id) {
+        DeviceCategory entity = getEntity(id);
+        repository.delete(entity);
+    }
+
+    // 找 id，沒找到就丟 exception
+    private DeviceCategory getEntity(Long id) {
+        return repository.findById(id).orElseThrow(() -> new NoSuchElementException("找不到此分類"));
+    }
 }

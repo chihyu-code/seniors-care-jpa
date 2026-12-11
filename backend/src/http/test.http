@@ -1,0 +1,26 @@
+### 查全部
+GET http://localhost:9999/device-category
+
+### 新增
+POST http://localhost:9999/device-category
+Content-Type: application/json
+
+{
+  "name": "拐杖",
+  "pos": 2
+}
+
+### 查單筆
+GET http://localhost:9999/device-category/2
+
+### 修改
+PUT http://localhost:9999/device-category/1
+Content-Type: application/json
+
+{
+  "name": "電動輪椅",
+  "pos": 1
+}
+
+### 刪除
+DELETE http://localhost:9999/device-category/2
